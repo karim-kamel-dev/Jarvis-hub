@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Jarvis OS Hub</string>
+    <string name="nav_hub">Hub</string>
+    <string name="nav_tools">Models &amp; Tools</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_doctor">Doctor</string>
+    <string name="cd_jarvis_banner">Jarvis OS Hub cybernetic command banner</string>
+    <string name="cd_voice_record">Record Arabic voice command</string>
+    <string name="cd_voice_stop">Stop recording voice command</string>
+    <string name="cd_send_command">Send prompt to local assistant</string>
+    <string name="cd_tts_toggle">Toggle unified text-to-speech mute</string>
+    <string name="cd_server_health">Check llama-server health</string>
+    <string name="cd_run_doctor">Run full system doctor diagnostics</string>
+    <string name="error_termux_missing">Termux (com.termux) is not installed on this device.</string>
+    <string name="error_permission_denied">Permission required to execute this feature.</string>
+</resources>

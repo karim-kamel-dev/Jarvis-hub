@@ -1,0 +1,6 @@
+{
+  "name": "Jarvis OS Hub",
+  "description": "Local Android command center bridging Termux RUN_COMMAND, local llama-server (Qwen 1.5B), offline Arabic voice processing, dynamic document library RAG, and unified TTS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

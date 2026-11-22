@@ -1,0 +1,22 @@
+package com.example.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CommandHistoryDao {
+    @Query("SELECT * FROM command_history ORDER BY timestampMs DESC LIMIT 100")
+    fun observeRecentCommands(): Flow<List<CommandHistoryEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCommand(entry: CommandHistoryEntity): Long
+
+    @Query("UPDATE command_history SET status = :status, outputExcerpt = :outputExcerpt WHERE id = :id")
+    suspend fun updateResult(id: Long, status: String, outputExcerpt: String)
+
+    @Query("DELETE FROM command_history")
+    suspend fun clearAll()
+}
