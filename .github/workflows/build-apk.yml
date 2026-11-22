@@ -43,14 +43,24 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      # app/build.gradle.kts signs the debug build with ${rootDir}/debug.keystore,
-      # which is git-ignored, so create the standard Android debug keystore on the runner.
-      - name: Create debug keystore
+      # app/build.gradle.kts signs the debug build with ${rootDir}/debug.keystore, which is
+      # git-ignored. For a stable signing identity (so new builds update the installed app in place),
+      # store the base64 of your debug keystore in the repository secret DEBUG_KEYSTORE_BASE64
+      # (Settings > Secrets and variables > Actions). Without it a throwaway keystore is created
+      # and every build has a different signature.
+      - name: Prepare debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkeypair -v -keystore debug.keystore \
-            -storepass android -keypass android -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
+          else
+            echo "::warning::DEBUG_KEYSTORE_BASE64 secret not set. Using a throwaway debug keystore, so this APK cannot update a previously installed build."
+            keytool -genkeypair -keystore debug.keystore \
+              -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
