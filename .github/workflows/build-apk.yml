@@ -20,8 +20,12 @@ jobs:
           java-version: "17"
           cache: gradle
 
+      # ubuntu-latest ships with the Android SDK (ANDROID_HOME). Accept its licenses so AGP can
+      # download the exact platform and build-tools versions the project needs.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Set up Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
