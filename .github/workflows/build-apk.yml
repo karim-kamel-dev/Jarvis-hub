@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,14 +33,17 @@ jobs:
       - name: Set up Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
 
-      # gradle-wrapper.jar is a binary and was not committed from the web UI; fetch the
-      # official jar for the pinned Gradle version when it is missing.
-      - name: Ensure Gradle wrapper jar
+      # The wrapper jar and the executable bit are committed. Print the git mode as evidence
+      # (expect 100755), and if the jar is ever missing fetch it and verify the SHA-256 that
+      # Gradle publishes for 9.3.1.
+      - name: Check Gradle wrapper
         run: |
-          mkdir -p gradle/wrapper
+          git ls-files -s gradlew gradle/wrapper/gradle-wrapper.jar | tee -a "$GITHUB_STEP_SUMMARY"
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            mkdir -p gradle/wrapper
             curl -fsSL -o gradle/wrapper/gradle-wrapper.jar \
               https://raw.githubusercontent.com/gradle/gradle/v9.3.1/gradle/wrapper/gradle-wrapper.jar
+            echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
           fi
 
       - name: Make gradlew executable
